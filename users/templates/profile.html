@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль — {{ user.username }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=EB+Garamond&display=swap" rel="stylesheet">
+    <style>
+        :root{--black:#0d0d0d; --white:#f5f2ec; --gl:#e4e0d8; --gm:#a09890; --body:'EB Garamond',serif; --serif:'Playfair Display',serif}
+        body{background:var(--white); color:var(--black); font-family:var(--body); margin:0; padding:0}
+        nav{background:var(--white); border-bottom:1px solid var(--gl); padding:0 52px; height:62px; display:flex; align-items:center; justify-content:space-between}
+        .container{max-width:600px; margin:60px auto; padding:40px; border:1px solid var(--gl); background:white}
+        .profile-header{text-align:center; margin-bottom:30px}
+        /* Фотоны дөңгелектеу (Тапсырма 5-шарт) */
+        .profile-img{width:150px; height:150px; border-radius:50%; object-fit:cover; border:2px solid var(--black); margin-bottom:15px}
+        .title{font-family:var(--serif); font-size:32px; margin-bottom:10px}
+        form p{margin-bottom:15px}
+        input, textarea{width:100%; padding:10px; border:1px solid var(--gl); font-family:var(--body); font-size:16px}
+        .btn{background:var(--black); color:var(--white); padding:15px 30px; border:none; cursor:pointer; width:100%; text-transform:uppercase; letter-spacing:1px}
+        .back-link{display:block; text-align:center; margin-top:20px; color:var(--gm); text-decoration:none}
+    </style>
+</head>
+<body>
+    <nav><a href="/" style="text-decoration:none; color:black; font-family:var(--serif); font-size:22px">Ma<em>qala</em></a></nav>
+
+    <div class="container">
+        <div class="profile-header">
+            <!-- Суретті көрсету логикасы (Тапсырма 4-шарт) -->
+            <img src="{{ user.profile_picture.url }}" class="profile-img" alt="Profile">
+            <h1 class="title">{{ user.username }} <em>профилі</em></h1>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <!-- Django формасы автоматты түрде bio және сурет өрістерін шығарады -->
+            {{ form.as_p }}
+            <button type="submit" class="btn">Ақпаратты жаңарту</button>
+        </form>
+
+        <a href="/" class="back-link">← Басты бетке қайту</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чат-бот — Maqala</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#0d0d0d;--white:#f5f2ec;--gl:#e4e0d8;--gm:#a09890;--gd:#3a3835;--serif:'Playfair Display',Georgia,serif;--body:'EB Garamond',Georgia,serif}
+body{background:var(--white);color:var(--black);font-family:var(--body);font-size:18px;min-height:100vh;display:flex;flex-direction:column}
+
+/* NAV */
+nav{background:#0d0d0d;padding:0 52px;height:62px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--serif);font-size:22px;font-weight:700;color:#f5f2ec;text-decoration:none}
+.nav-logo em{font-style:italic;font-weight:400}
+.nav-back{font-family:var(--body);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#a09890;text-decoration:none;transition:color .2s}
+.nav-back:hover{color:#f5f2ec}
+
+/* WRAP */
+.chat-wrap{flex:1;max-width:720px;width:100%;margin:0 auto;padding:56px 52px 40px;display:flex;flex-direction:column}
+.chat-title{font-family:var(--serif);font-size:48px;font-weight:900;line-height:1.08;letter-spacing:-.03em;margin-bottom:8px}
+.chat-title em{font-style:italic;font-weight:400}
+.chat-sub{font-family:var(--body);font-size:16px;font-style:italic;color:#a09890;margin-bottom:24px}
+
+/* KEYWORDS */
+.chat-keywords{margin-bottom:20px}
+.chat-kw-label{font-family:var(--body);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#a09890;display:block;margin-bottom:10px}
+.kw-list{display:flex;flex-wrap:wrap;gap:8px}
+.kw-btn{font-family:var(--body);font-size:13px;color:#3a3835;border:1px solid #e4e0d8;padding:5px 14px;background:none;cursor:pointer;transition:background .2s}
+.kw-btn:hover{background:#e4e0d8}
+
+/* MESSAGES */
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:24px;border:1px solid #e4e0d8;min-height:350px;max-height:450px;margin-bottom:16px;scroll-behavior:smooth;background: #fff;}
+.chat-msg{max-width:82%;font-family:var(--body);font-size:17px;line-height:1.6;padding:14px 18px;position: relative;}
+.chat-msg.user{background:#0d0d0d;color:#f5f2ec;align-self:flex-end}
+.chat-msg.bot{background:#e4e0d8;color:#0d0d0d;align-self:flex-start;border-left:3px solid #a09890}
+.chat-msg-author{font-family:var(--body);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;opacity:.6}
+
+/* INTEGRATED FORM */
+.chat-form-container {
+    background: #fff;
+    border: 1px solid #e4e0d8;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.chat-input {
+    flex: 1;
+    font-family: var(--body);
+    font-size: 17px;
+    padding: 12px;
+    border: none;
+    outline: none;
+    background: transparent;
+}
+.voice-btn {
+    background: #a02020;
+    color: white;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+    font-size: 18px;
+}
+.voice-btn:hover { background: #801a1a; transform: scale(1.05); }
+.voice-btn.recording { animation: pulse 1.5s infinite; background: #ff0000; }
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,0,0,0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(255,0,0,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,0,0,0); }
+}
+
+.chat-send {
+    background: #0d0d0d;
+    color: #f5f2ec;
+    border: none;
+    font-family: var(--body);
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    cursor: pointer;
+}
+
+.chat-hint{font-family:var(--body);font-size:13px;color:#a09890;margin-top:10px;font-style:italic; text-align: center;}
+.json-badge{display:inline-block;font-family:var(--body);font-size:12px;color:#1a7a43;background:rgba(46,204,113,.1);border-left:3px solid #2ecc71;padding:6px 12px;margin-bottom:10px}
+
+footer{background:#0d0d0d;color:#f5f2ec;padding:32px 52px;display:flex;align-items:center;justify-content:space-between}
+.ft-logo{font-family:var(--serif);font-size:20px;font-weight:700;color:#f5f2ec;text-decoration:none}
+.ft-logo em{font-style:italic;font-weight:400}
+
+@media(max-width:900px){nav{padding:0 16px}.chat-wrap{padding:32px 16px} footer{flex-direction:column; gap:10px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="http://127.0.0.1:8000">Ma<em>qala</em></a>
+  <a class="nav-back" href="http://127.0.0.1:8000">← Сайтқа оралу</a>
+</nav>
+
+<div class="chat-wrap">
+  <h1 class="chat-title">Кино<br><em>кеңесшісі</em></h1>
+  <p class="chat-sub">Кино туралы сұрақ қойыңыз немесе микрофонды басып сөйлеңіз.</p>
+
+  <div class="chat-keywords">
+    <div class="kw-list">
+      <button class="kw-btn" onclick="useKeyword('сәлем')">сәлем</button>
+      <button class="kw-btn" onclick="useKeyword('кино')">кино</button>
+      <button class="kw-btn" onclick="useKeyword('режиссер')">режиссер</button>
+      <button class="kw-btn" onclick="useKeyword('өкіл әке')">өкіл әке</button>
+      <button class="kw-btn" onclick="useKeyword('помощь')">помощь</button>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    {% for msg in chat_history %}
+      <div class="chat-msg user"><div class="chat-msg-author">Сіз</div>{{ msg.user }}</div>
+      <div class="chat-msg bot"><div class="chat-msg-author">Maqala Bot</div>{{ msg.bot }}</div>
+    {% endfor %}
+    {% if not chat_history %}
+      <div class="chat-msg bot"><div class="chat-msg-author">Maqala Bot</div>Сәлем! Кино әлемі туралы не білгіңіз келеді?</div>
+    {% endif %}
+  </div>
+
+  <div id="jsonBadge" class="json-badge" style="display:none">✓ Сақталды</div>
+
+  <!-- БІРІКТІРІЛГЕН ФОРМА -->
+  <div class="chat-form-container">
+    <button class="voice-btn" id="voiceBtn" onclick="startVoice()" title="Дауыспен енгізу">🎤</button>
+    <input
+        class="chat-input"
+        id="chatInput"
+        type="text"
+        placeholder="Хабарлама..."
+        autocomplete="off"
+    >
+    <button class="chat-send" id="chatSend" onclick="sendMessage()">Жіберу</button>
+  </div>
+
+  <p class="chat-hint">Enter басыңыз немесе микрофонды қолданыңыз</p>
+</div>
+
+<footer>
+  <a class="ft-logo" href="http://127.0.0.1:8000">Ma<em>qala</em></a>
+  <span class="ft-copy">© 2025 Maqala</span>
+</footer>
+
+<script>
+const messagesEl = document.getElementById('chatMessages');
+const inputEl    = document.getElementById('chatInput');
+const sendBtn    = document.getElementById('chatSend');
+const voiceBtn   = document.getElementById('voiceBtn');
+const jsonBadge  = document.getElementById('jsonBadge');
+
+messagesEl.scrollTop = messagesEl.scrollHeight;
+
+function addMessage(text, role) {
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.innerHTML = `<div class="chat-msg-author">${role==='user'?'Сіз':'Maqala Bot'}</div>${text}`;
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return div;
+}
+
+async function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text) return;
+
+  inputEl.value = '';
+  sendBtn.disabled = true;
+  addMessage(text, 'user');
+
+  try {
+    const res  = await fetch('/chat', {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body:    JSON.stringify({message: text}),
+    });
+    const data = await res.json();
+    addMessage(data.reply, 'bot');
+
+    jsonBadge.style.display = 'inline-block';
+    setTimeout(() => jsonBadge.style.display = 'none', 2000);
+  } catch(e) {
+    addMessage('Қате орын алды.', 'bot');
+  } finally {
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+}
+
+function startVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("Браузер дауысты тануды қолдамайды.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'kk-KZ';
+
+    recognition.onstart = () => voiceBtn.classList.add('recording');
+    recognition.onend = () => voiceBtn.classList.remove('recording');
+
+    recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        inputEl.value = transcript;
+        sendMessage();
+    };
+
+    recognition.start();
+}
+
+function useKeyword(text) {
+  inputEl.value = text;
+  sendMessage();
+}
+
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+</script>
+</body>
+</html>

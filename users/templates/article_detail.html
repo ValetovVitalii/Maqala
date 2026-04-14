@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<article class="art-header" style="max-width:800px; margin: 40px auto; padding: 0 20px; position:relative;">
+    <!-- Z-Pattern белгілері (Header үшін) -->
+    <span class="pl" style="top:-20px; left:0;">Z-Pattern: 1-нүкте (Категория)</span>
+    <span class="pl" style="top:-20px; right:0;">Z-Pattern: 2-нүкте (Мета дерек)</span>
+
+    <span style="border: 1px solid black; padding: 4px 10px; font-size: 10px; text-transform: uppercase;">{{ article.category }}</span>
+
+    <!-- F-Pattern: 1-ші горизонталь (Тақырып) -->
+    <h1 style="font-family: 'Playfair Display', serif; font-size: 48px; margin: 20px 0; position:relative;">
+        <span class="pl" style="top:-10px; left:0;">F-Pattern: 1-жолақ (Тақырып)</span>
+        {{ article.title }}
+    </h1>
+
+    <div style="border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 15px 0; margin-bottom: 30px; display: flex; gap: 20px; color: #666; position:relative;">
+        <span class="pl" style="top:-10px; left:0;">F-Pattern: 2-жолақ (Автор)</span>
+        <span>Автор: <strong>{{ article.author.username }}</strong></span>
+        <span>Күні: {{ article.created_at|date:"d.m.Y" }}</span>
+    </div>
+
+    {% if article.image %}
+        <img src="{{ article.image.url }}" style="width: 100%; height: auto; margin-bottom: 30px;">
+    {% endif %}
+
+    <!-- F-Pattern: Тік сканерлеу және Мәтін -->
+    <div class="art-p" style="font-size: 20px; line-height: 1.8; text-align: justify; font-family: 'EB Garamond', serif; position:relative;">
+        <span class="pl" style="top:0; left:-30px; writing-mode:vertical-lr; height:100%;">F-Pattern: Тік сканерлеу</span>
+        {{ article.content|linebreaks }}
+    </div>
+
+    <div style="margin-top: 50px; border-top: 1px solid #ddd; padding-top: 20px; position:relative;">
+        <span class="pl" style="top:5px; left:0;">Z-Pattern: 4-нүкте (CTA / Артқа қайту)</span>
+        <a href="/#home" style="text-decoration: none; color: black; font-weight: bold;">← Артқа қайту</a>
+    </div>
+</article>
+{% endblock %}

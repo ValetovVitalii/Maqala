@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maqala</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#0d0d0d;--white:#f5f2ec;--gl:#e4e0d8;--gm:#a09890;--gd:#3a3835;--serif:'Playfair Display',Georgia,serif;--body:'EB Garamond',Georgia,serif}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--black);font-family:var(--body);font-size:18px;line-height:1.7;min-height:100vh}
+.page{display:none;animation:fadeIn .4s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* PATTERN LABELS */
+.pl{position:absolute;font-family:var(--body);font-size:10px;font-style:italic;letter-spacing:.07em;color:#c0392b;background:rgba(245,242,236,.92);border-left:2px solid #c0392b;padding:2px 7px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:500;white-space:nowrap}
+body.sp .pl{opacity:1}
+.f-bar{position:absolute;left:0;height:3px;background:rgba(192,57,43,.22);pointer-events:none;opacity:0;transition:opacity .3s;z-index:400;border-radius:2px}
+body.sp .f-bar{opacity:1}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:var(--white);border-bottom:1px solid var(--gl);padding:0 52px;height:62px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--black);cursor:pointer}
+.nav-logo em{font-style:italic;font-weight:400}
+.nav-links{display:flex;gap:24px;list-style:none;align-items:center}
+.nav-links a{font-family:var(--body);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gd);text-decoration:none;position:relative;transition:color .2s;cursor:pointer}
+.nav-links a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--black);transition:width .25s}
+.nav-links a:hover,.nav-links a.al{color:var(--black)}
+.nav-links a:hover::after,.nav-links a.al::after{width:100%}
+
+/* ── PATTERN TOGGLE ── */
+.pt-btn{background:none;border:1px solid var(--gl);font-family:var(--body);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gm);padding:6px 14px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.pt-btn:hover{border-color:var(--black);color:var(--black)}
+.pt-btn.on{background:var(--black);color:var(--white);border-color:var(--black)}
+
+/* ══════════════════════════════════
+   JS ФУНКЦИЯ 1: DARK MODE
+   toggleDarkMode() — меняет цветовую тему сайта
+   ══════════════════════════════════ */
+body.dark{--black:#f0ece4;--white:#111010;--gl:#2a2825;--gm:#6a6460;--gd:#c8c0b8}
+body.dark nav{background:#111010}
+body.dark footer{background:#0a0a0a}
+body.dark .wiki-q{background:#1e1c1a}
+body.dark .ph{background:repeating-linear-gradient(-45deg,#1e1c1a 0,#1e1c1a 12px,#252220 12px,#252220 24px)}
+body.dark .q-card{background:#161514}
+body.dark .option-label:hover{background:#1e1c1a}
+body.dark .quiz-sticky{background:#111010}
+body.dark .dl-wrap,.body.dark .quiz-wrap{background:#111010}
+.dm-btn{background:none;border:1px solid var(--gl);font-family:var(--body);font-size:15px;color:var(--gm);padding:4px 10px;cursor:pointer;transition:all .2s;line-height:1}
+.dm-btn:hover{border-color:var(--black);color:var(--black)}
+
+/* ══════════════════════════════════
+   JS ФУНКЦИЯ 2: READING PROGRESS BAR
+   updateReadingProgress() — полоса чтения статьи вверху
+   ══════════════════════════════════ */
+#readingBar{position:fixed;top:0;left:0;height:3px;width:0%;background:var(--black);z-index:9999;transition:width .1s linear;pointer-events:none}
+body.dark #readingBar{background:var(--black)}
+
+/* ══════════════════════════════════
+   JS ФУНКЦИЯ 3: SCROLL TO TOP
+   initScrollToTop() — кнопка появляется при скролле
+   ══════════════════════════════════ */
+#scrollTopBtn{position:fixed;bottom:32px;right:32px;width:44px;height:44px;background:var(--black);color:var(--white);border:none;font-size:18px;cursor:pointer;z-index:900;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;display:flex;align-items:center;justify-content:center}
+#scrollTopBtn.visible{opacity:1;pointer-events:auto}
+#scrollTopBtn:hover{transform:translateY(-3px)}
+
+
+
+/* HERO */
+.hero{position:relative;min-height:88vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;padding:72px 52px;gap:48px;border-bottom:1px solid var(--gl)}
+.hero-eyebrow{display:block;font-family:var(--body);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gm);margin-bottom:22px;animation:fadeUp .6s ease both .1s}
+.hero-title{font-family:var(--serif);font-size:clamp(50px,6.5vw,92px);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--black);margin-bottom:28px;animation:fadeUp .7s ease both .2s}
+.hero-title em{font-style:italic;font-weight:400}
+.hero-tagline{font-family:var(--body);font-size:19px;font-style:italic;color:var(--gd);max-width:430px;line-height:1.6;margin-bottom:46px;animation:fadeUp .7s ease both .35s}
+.hero-cta{display:inline-flex;align-items:center;gap:12px;background:var(--black);color:var(--white);font-family:var(--body);font-size:14px;letter-spacing:.12em;text-transform:uppercase;padding:15px 30px;transition:opacity .2s,transform .2s;animation:fadeUp .7s ease both .5s;cursor:pointer;border:none}
+.hero-cta:hover{opacity:.82;transform:translateX(5px)}
+.hero-visual{display:flex;align-items:center;justify-content:flex-end;animation:fadeUp .9s ease both .2s}
+.hero-num{font-family:var(--serif);font-size:clamp(160px,20vw,300px);font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--gl);user-select:none;letter-spacing:-.05em}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTIONS */
+.sec-wrap{padding:0 52px}
+.sec-header{display:flex;align-items:baseline;justify-content:space-between;padding-top:60px;padding-bottom:28px;position:relative}
+.sec-title{font-family:var(--body);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gm)}
+.sec-link{font-family:var(--body);font-size:13px;color:var(--gd);border-bottom:1px solid var(--gl);padding-bottom:1px;cursor:pointer;transition:color .2s,border-color .2s}
+.sec-link:hover{color:var(--black);border-color:var(--black)}
+
+/* CATEGORIES */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--gl);border-left:1px solid var(--gl);margin-bottom:64px;position:relative}
+.cat-item{border-right:1px solid var(--gl);border-bottom:1px solid var(--gl);padding:30px 26px 26px;cursor:pointer;transition:background .2s;display:block;color:inherit}
+.cat-item:hover{background:var(--gl)}
+.cat-kz{font-family:var(--serif);font-size:26px;font-weight:700;display:block;margin-bottom:8px}
+.cat-count{font-family:var(--body);font-size:12px;color:var(--gm)}
+.cat-bar{width:24px;height:2px;background:var(--black);margin-top:20px;transition:width .3s}
+.cat-item:hover .cat-bar{width:50px}
+
+/* FEATURED */
+.feat{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--gl);margin-bottom:72px;position:relative}
+.feat-img{min-height:460px;overflow:hidden;position:relative}
+.ph{width:100%;height:100%;min-height:460px;background:repeating-linear-gradient(-45deg,var(--gl) 0,var(--gl) 12px,#d8d4cc 12px,#d8d4cc 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.ph-icon{font-size:34px;opacity:.32}
+.ph-text{font-family:var(--body);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gm)}
+.feat-body{padding:50px 48px;display:flex;flex-direction:column;justify-content:space-between;border-left:1px solid var(--gl)}
+.art-meta{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.tag{font-family:var(--body);font-size:10px;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--black);padding:4px 10px}
+.art-date{font-family:var(--body);font-size:13px;color:var(--gm)}
+.feat-title{font-family:var(--serif);font-size:clamp(24px,2.8vw,36px);font-weight:700;line-height:1.2;letter-spacing:-.02em;margin-bottom:20px}
+.feat-title em{font-style:italic;font-weight:400}
+.feat-exc{font-family:var(--body);font-size:17px;font-style:italic;color:var(--gd);line-height:1.65;margin-bottom:36px;flex-grow:1}
+.feat-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--gl);padding-top:22px}
+.auth-info{font-family:var(--body);font-size:13px;color:var(--gm)}
+.auth-info strong{color:var(--gd);font-weight:500}
+.read-link{font-family:var(--body);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--black);border-bottom:1px solid var(--black);padding-bottom:2px;transition:opacity .2s;cursor:pointer;background:none;border-top:none;border-left:none;border-right:none}
+.read-link:hover{opacity:.5}
+
+/* ARTICLE */
+.art-header{max-width:1080px;margin:0 auto;padding:64px 52px 0;position:relative}
+.breadcrumb{font-family:var(--body);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gm);margin-bottom:28px;display:flex;align-items:center;gap:10px}
+.breadcrumb .link{color:var(--gm);cursor:pointer;transition:color .2s}
+.breadcrumb .link:hover{color:var(--black)}
+.breadcrumb-sep{color:var(--gl)}
+.art-tag{display:inline-block;font-family:var(--body);font-size:10px;letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--black);padding:4px 12px;margin-bottom:24px}
+.art-title{font-family:var(--serif);font-size:clamp(36px,5vw,64px);font-weight:900;line-height:1.08;letter-spacing:-.03em;margin-bottom:28px;animation:fadeUp .6s ease both .1s}
+.art-title em{font-style:italic;font-weight:400}
+.art-byline{display:flex;align-items:center;gap:24px;padding:20px 0;border-top:1px solid var(--gl);border-bottom:1px solid var(--gl);margin-bottom:48px;position:relative;flex-wrap:wrap;animation:fadeUp .6s ease both .2s}
+.byl-author{font-family:var(--body);font-size:14px;color:var(--gd)}
+.byl-author strong{font-weight:600;color:var(--black)}
+.byl-dot{width:4px;height:4px;border-radius:50%;background:var(--gl);flex-shrink:0}
+.byl-date,.byl-read{font-family:var(--body);font-size:13px;color:var(--gm)}
+.art-body{max-width:1080px;margin:0 auto;padding:0 52px;display:grid;grid-template-columns:660px 1fr;gap:0 60px;align-items:start}
+.art-main{position:relative}
+.art-img{width:100%;aspect-ratio:16/9;background:repeating-linear-gradient(-45deg,var(--gl) 0,var(--gl) 12px,#d8d4cc 12px,#d8d4cc 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-bottom:40px;position:relative}
+.art-img img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0}
+.art-img-cap{position:absolute;bottom:0;left:0;right:0;background:rgba(13,13,13,.6);color:rgba(245,242,236,.7);font-family:var(--body);font-size:12px;font-style:italic;padding:10px 16px;z-index:1}
+.art-p{font-family:var(--body);font-size:19px;line-height:1.75;margin-bottom:28px;position:relative}
+.art-p:first-of-type::first-letter{font-family:var(--serif);font-size:72px;font-weight:900;line-height:.85;float:left;margin-right:8px;margin-top:6px}
+.pull-q{border-left:3px solid var(--black);padding:4px 0 4px 24px;margin:36px 0;position:relative}
+.pull-q p{font-family:var(--serif);font-size:24px;font-style:italic;font-weight:400;line-height:1.4}
+.wiki-q{background:var(--gl);border-left:3px solid var(--black);padding:28px 32px;margin:36px 0;position:relative}
+.wiki-q p{font-family:var(--body);font-size:18px;font-style:italic;line-height:1.65;color:var(--gd)}
+.wiki-q cite{display:block;margin-top:12px;font-family:var(--body);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gm);font-style:normal}
+.art-sidebar{position:sticky;top:90px}
+.sb-block{border:1px solid var(--gl);padding:24px;margin-bottom:24px}
+.sb-label{font-family:var(--body);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gm);margin-bottom:16px;display:block}
+.sb-facts{list-style:none}
+.sb-facts li{font-family:var(--body);font-size:13px;color:var(--gd);padding:10px 0;border-bottom:1px solid var(--gl);display:flex;justify-content:space-between;gap:12px}
+.sb-facts li:last-child{border-bottom:none}
+.fl{color:var(--gm);font-size:12px}
+.fv{font-weight:500;text-align:right}
+.rate-wrap{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.rate-n{font-family:var(--serif);font-size:40px;font-weight:900;line-height:1}
+.rate-m{font-family:var(--body);font-size:14px;color:var(--gm)}
+.stars{display:flex;gap:3px;margin-top:6px}
+.star{width:14px;height:14px;background:var(--black);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.star.e{background:var(--gl)}
+.sb-text{font-family:var(--body);font-size:14px;color:var(--gd);line-height:1.55;font-style:italic}
+.art-foot-sec{max-width:1080px;margin:64px auto 0;padding:0 52px 80px}
+.art-rule{border:none;border-top:1px solid var(--gl);margin-bottom:40px}
+.back-link{display:inline-flex;align-items:center;gap:10px;font-family:var(--body);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--black);border-bottom:1px solid var(--black);padding-bottom:2px;transition:opacity .2s;cursor:pointer;background:none;border-top:none;border-left:none;border-right:none}
+.back-link:hover{opacity:.5}
+
+/* QUIZ */
+.quiz-wrap{max-width:800px;margin:0 auto;padding:64px 52px 80px}
+   Styled error messages + input validation
+   ══════════════════════════════════ */
+.input-error{border-color:#e74c3c!important;background:rgba(231,76,60,.04)!important}
+.input-error:focus{outline:none;border-color:#e74c3c!important}
+.field-error{display:none;font-family:var(--body);font-size:13px;color:#a02020;margin-top:4px;margin-bottom:10px;padding:6px 12px;background:rgba(231,76,60,.08);border-left:2px solid #e74c3c}
+.field-error.show{display:block}
+.dl-success{display:none;margin-top:16px;padding:12px 16px;border-left:3px solid #2ecc71;background:rgba(46,204,113,.08);font-family:var(--body);font-size:14px;color:#1a7a43}
+/* Quiz validation warning */
+.quiz-warn{display:none;padding:14px 18px;background:rgba(231,76,60,.08);border-left:3px solid #e74c3c;font-family:var(--body);font-size:15px;color:#a02020;margin-bottom:16px}
+.quiz-warn.show{display:block}
+
+/* ══════════════════════════════════
+   ЭВРИСТИКА 10: «Туралы» беті стилі
+   About page styles
+   ══════════════════════════════════ */
+.about-wrap{max-width:860px;margin:0 auto;padding:64px 52px 80px}
+.about-hero{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding-bottom:56px;border-bottom:1px solid var(--gl);margin-bottom:56px}
+.about-title{font-family:var(--serif);font-size:clamp(42px,5vw,72px);font-weight:900;line-height:1;letter-spacing:-.03em;margin-bottom:20px}
+.about-title em{font-style:italic;font-weight:400}
+.about-lead{font-family:var(--body);font-size:19px;font-style:italic;color:var(--gd);line-height:1.65}
+.about-num-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--gl);border:1px solid var(--gl)}
+.about-num-item{background:var(--white);padding:28px 24px}
+.about-num-big{font-family:var(--serif);font-size:48px;font-weight:900;line-height:1;color:var(--black);display:block;margin-bottom:4px}
+.about-num-label{font-family:var(--body);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gm)}
+.about-section-title{font-family:var(--serif);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gm);margin-bottom:20px;display:block}
+.about-text{font-family:var(--body);font-size:18px;color:var(--gd);line-height:1.75;margin-bottom:28px}
+.about-heuristics{border:1px solid var(--gl);margin-bottom:48px}
+.about-h-row{display:flex;align-items:flex-start;gap:20px;padding:18px 24px;border-bottom:1px solid var(--gl)}
+.about-h-row:last-child{border-bottom:none}
+.about-h-num{font-family:var(--serif);font-size:22px;font-weight:900;color:var(--gm);min-width:28px}
+.about-h-text{font-family:var(--body);font-size:15px;color:var(--gd);line-height:1.5}
+.about-h-text strong{font-weight:600;color:var(--black);display:block;margin-bottom:2px}
+.about-tech{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.about-tech-tag{font-family:var(--body);font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--gl);padding:5px 12px;color:var(--gm)}
+@media(max-width:900px){
+  .about-wrap{padding:40px 20px 60px}
+  .about-hero{grid-template-columns:1fr;gap:32px}
+}
+.quiz-page-title{font-family:var(--serif);font-size:clamp(36px,4vw,56px);font-weight:900;line-height:1.08;letter-spacing:-.03em;margin-bottom:12px;animation:fadeUp .6s ease both .1s}
+.quiz-page-title em{font-style:italic;font-weight:400}
+.quiz-subtitle{font-family:var(--body);font-size:17px;font-style:italic;color:var(--gd);margin-bottom:36px}
+
+/* PROGRESS BAR — GOMS: снижает M-операцию ориентации */
+.qprog-wrap{margin-bottom:40px}
+.qprog-label{display:flex;justify-content:space-between;font-family:var(--body);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gm);margin-bottom:8px}
+.qprog-track{width:100%;height:3px;background:var(--gl)}
+.qprog-fill{height:3px;background:var(--black);width:0%;transition:width .35s ease}
+
+.q-card{border:1px solid var(--gl);padding:36px;margin-bottom:24px;position:relative;transition:border-color .3s}
+.q-card.correct{border-color:#2ecc71;background:rgba(46,204,113,.04)}
+.q-card.wrong{border-color:#e74c3c;background:rgba(231,76,60,.04)}
+.q-num{font-family:var(--body);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gm);margin-bottom:12px;display:block}
+.q-text{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.3;margin-bottom:8px}
+.q-hint{font-family:var(--body);font-size:14px;font-style:italic;color:var(--gm);margin-bottom:20px}
+.q-image{width:100%;max-height:280px;object-fit:cover;margin-bottom:20px;border:1px solid var(--gl)}
+.options-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.option-label{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--gl);cursor:pointer;transition:background .2s,border-color .2s;font-family:var(--body);font-size:16px;color:var(--gd)}
+.option-label:hover{background:var(--gl);border-color:var(--gm)}
+.option-label input{accent-color:var(--black);width:16px;height:16px;flex-shrink:0;cursor:pointer}
+.q-select{width:100%;font-family:var(--body);font-size:16px;padding:12px 16px;border:1px solid var(--gl);background:var(--white);color:var(--black);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%23a09890'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.q-select:focus{outline:none;border-color:var(--black)}
+.q-text-input{width:100%;font-family:var(--body);font-size:16px;padding:12px 16px;border:1px solid var(--gl);background:var(--white);color:var(--black)}
+.q-text-input:focus{outline:none;border-color:var(--black)}
+.range-wrap{display:flex;flex-direction:column;gap:12px}
+.q-range{width:100%;accent-color:var(--black);cursor:pointer}
+.range-val{font-family:var(--serif);font-size:28px;font-weight:700;text-align:center}
+.range-labels{display:flex;justify-content:space-between;font-family:var(--body);font-size:12px;color:var(--gm)}
+.q-feedback{display:none;margin-top:16px;padding:10px 16px;font-family:var(--body);font-size:14px}
+.q-feedback.cm{background:rgba(46,204,113,.12);color:#1a7a43;border-left:3px solid #2ecc71}
+.q-feedback.wm{background:rgba(231,76,60,.1);color:#a02020;border-left:3px solid #e74c3c}
+
+/* STICKY SUBMIT — GOMS: убирает K×8 скролл до кнопки */
+.quiz-sticky{position:sticky;bottom:0;background:var(--white);border-top:1px solid var(--gl);padding:14px 0;z-index:50}
+.quiz-submit{display:block;width:100%;background:var(--black);color:var(--white);font-family:var(--body);font-size:15px;letter-spacing:.14em;text-transform:uppercase;padding:18px;border:none;cursor:pointer;transition:opacity .2s}
+.quiz-submit:hover{opacity:.8}
+.quiz-result{display:none;border:1px solid var(--black);padding:36px;margin-top:28px;text-align:center;animation:fadeIn .5s ease}
+.result-score{font-family:var(--serif);font-size:64px;font-weight:900;line-height:1;margin-bottom:8px}
+.result-label{font-family:var(--body);font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--gm);margin-bottom:20px}
+.result-msg{font-family:var(--serif);font-size:22px;font-style:italic;color:var(--gd)}
+.quiz-retry{background:none;border:1px solid var(--black);font-family:var(--body);font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:12px 28px;cursor:pointer;margin-top:24px;transition:background .2s,color .2s}
+.quiz-retry:hover{background:var(--black);color:var(--white)}
+
+/* DOWNLOAD */
+.dl-wrap{max-width:860px;margin:0 auto;padding:64px 52px 80px}
+.dl-title{font-family:var(--serif);font-size:clamp(36px,4vw,56px);font-weight:900;line-height:1.08;letter-spacing:-.03em;margin-bottom:12px}
+.dl-title em{font-style:italic;font-weight:400}
+.dl-subtitle{font-family:var(--body);font-size:17px;font-style:italic;color:var(--gd);margin-bottom:48px}
+.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:36px}
+.file-card{border:1px solid var(--gl);overflow:hidden;transition:border-color .2s}
+.file-card:hover{border-color:var(--gm)}
+.file-card-img{width:100%;height:160px;object-fit:cover;display:block;background:repeating-linear-gradient(-45deg,var(--gl) 0,var(--gl) 12px,#d8d4cc 12px,#d8d4cc 24px)}
+.file-card-body{padding:16px 20px 20px;display:flex;align-items:flex-start;gap:12px}
+.file-card-check{accent-color:var(--black);width:18px;height:18px;margin-top:3px;flex-shrink:0;cursor:pointer}
+.file-card-name{font-family:var(--body);font-size:15px;font-weight:500;color:var(--black);display:block;margin-bottom:4px}
+.file-card-type{font-family:var(--body);font-size:12px;color:var(--gm);letter-spacing:.08em;text-transform:uppercase}
+.dl-form-section{border-top:1px solid var(--gl);padding-top:36px}
+.dl-form-label{font-family:var(--body);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gm);display:block;margin-bottom:12px}
+.dl-select{width:100%;font-family:var(--body);font-size:16px;padding:12px 16px;border:1px solid var(--gl);background:var(--white);color:var(--black);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%23a09890'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;margin-bottom:24px}
+.dl-radio-group{display:flex;border:1px solid var(--gl);margin-bottom:24px}
+.dl-radio-label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-family:var(--body);font-size:14px;color:var(--gd);cursor:pointer;border-right:1px solid var(--gl);transition:background .2s}
+.dl-radio-label:last-child{border-right:none}
+.dl-radio-label:hover{background:var(--gl)}
+.dl-radio-label input{accent-color:var(--black)}
+.dl-text-input{width:100%;font-family:var(--body);font-size:16px;padding:12px 16px;border:1px solid var(--gl);background:var(--white);color:var(--black);margin-bottom:24px}
+.dl-text-input:focus{outline:none;border-color:var(--black)}
+.dl-btn{background:var(--black);color:var(--white);font-family:var(--body);font-size:14px;letter-spacing:.14em;text-transform:uppercase;padding:16px 36px;border:none;cursor:pointer;transition:opacity .2s}
+.dl-btn:hover{opacity:.8}
+.dl-alert{display:none;margin-top:16px;padding:12px 16px;border-left:3px solid #e74c3c;background:rgba(231,76,60,.08);font-family:var(--body);font-size:14px;color:#a02020}
+
+footer{background:var(--black);color:var(--white);padding:40px 52px;display:flex;align-items:center;justify-content:space-between}
+.ft-logo{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--white);cursor:pointer}
+.ft-logo em{font-style:italic;font-weight:400}
+.ft-copy{font-family:var(--body);font-size:13px;color:rgba(245,242,236,.4)}
+
+@media(max-width:960px){
+  nav{padding:0 14px}.nav-links{gap:10px}.nav-links a{font-size:11px}.pt-btn{font-size:10px;padding:5px 10px}
+  .hero{grid-template-columns:1fr;padding:48px 20px;min-height:auto}.hero-visual{display:none}
+  .sec-wrap{padding:0 20px}
+  .cat-grid{grid-template-columns:1fr 1fr}
+  .feat{grid-template-columns:1fr}.feat-img,.ph{min-height:240px}
+  .art-header{padding:40px 20px 0}
+  .art-body{grid-template-columns:1fr;padding:0 20px;gap:0}
+  .art-sidebar{position:static;margin-top:48px}
+  .art-foot-sec{padding:0 20px 60px}
+  .quiz-wrap,.dl-wrap{padding:40px 20px 60px}
+  .dl-grid{grid-template-columns:1fr}
+  footer{flex-direction:column;gap:12px;text-align:center;padding:32px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ БАСТЫ БЕТ ══════ -->
+<div id="home" class="page active">
+  <nav style="position:relative">
+    <span class="pl" style="top:50%;left:0;transform:translateY(-50%)">Z-паттерн: 1-нүкте — логотип</span>
+    <span class="nav-logo" onclick="goTo('home')">Ma<em>qala</em></span>
+    <ul class="nav-links" id="nav-home"></ul>
+    <span class="pl" style="top:50%;right:0;transform:translateY(-50%)">Z-паттерн: 2-нүкте — nav + 📐 (GOMS: P+K=1.3с)</span>
+  </nav>
+
+  <section class="hero">
+    <span class="pl" style="bottom:48px;left:52px">Z-паттерн: 3-нүкте</span>
+    <span class="pl" style="top:48px;right:52px">Z-паттерн: диагональ ↘</span>
+    <div>
+      <span class="hero-eyebrow">Қазақша мәдени журнал</span>
+      <h1 class="hero-title">Ойлар,<br><em>сезімдер</em><br>және сөздер.</h1>
+      <p class="hero-tagline">Кино, әдебиет, мәдениет — бәрі туралы ашық, адал және терең жазылған мақалалар.</p>
+      <div style="position:relative;display:inline-block">
+        <button class="hero-cta" onclick="goTo('article')">Соңғы мақаланы оқу →</button>
+        <span class="pl" style="bottom:-24px;left:0">Z-паттерн: 4-нүкте — CTA</span>
+      </div>
+    </div>
+    <div class="hero-visual"><div class="hero-num">01</div></div>
+  </section>
+
+  <div id="cats" class="sec-wrap">
+    <div class="sec-header" style="position:relative">
+      <span class="sec-title">Категориялар</span>
+      <span class="pl" style="top:0;left:0">Layered Cake: 1-қабат</span>
+      <span class="sec-link">Барлығын қарау</span>
+    </div>
+    <div class="cat-grid" style="position:relative">
+      <span class="pl" style="top:-18px;left:0">Layered Cake: 2-қабат</span>
+      <a class="cat-item"><span class="cat-kz">Кино</span><span class="cat-count">12 мақала</span><div class="cat-bar"></div></a>
+      <a class="cat-item"><span class="cat-kz">Әдебиет</span><span class="cat-count">8 мақала</span><div class="cat-bar"></div></a>
+      <a class="cat-item"><span class="cat-kz">Мәдениет</span><span class="cat-count">15 мақала</span><div class="cat-bar"></div></a>
+      <a class="cat-item"><span class="cat-kz">Қоғам</span><span class="cat-count">6 мақала</span><div class="cat-bar"></div></a>
+    </div>
+  </div>
+
+  <div class="sec-wrap">
+    <div class="sec-header" style="position:relative">
+      <span class="sec-title">Ұсынылған мақала</span>
+      <span class="pl" style="top:0;left:0">Layered Cake: 3-қабат</span>
+    </div>
+    <article class="feat" style="position:relative">
+      <span class="pl" style="top:-18px;left:0">Layered Cake: 4-қабат</span>
+      <div class="feat-img">
+        <img src="img (1).jpg" alt="Последний киносеанс" style="width:100%;height:100%;object-fit:cover;min-height:460px;">
+      </div>
+      <div class="feat-body">
+        <div>
+          <div class="art-meta"><span class="tag">Кино</span><span class="art-date">2025, қаңтар</span></div>
+          <h2 class="feat-title">«<em>Последний киносеанс</em>» — песня уходящей эпохи</h2>
+          <p class="feat-exc">Маленький городок Энарин, штат Техас. Музыка кантри, футбол, любовь — и медленно угасающая эпоха.</p>
+        </div>
+        <div class="feat-foot">
+          <div class="auth-info">Автор: <strong>Редакция</strong> · 6 мин оқу</div>
+          <button class="read-link" onclick="goTo('article')">Оқу →</button>
+        </div>
+      </div>
+    </article>
+  </div>
+  <footer><span class="ft-logo" onclick="goTo('home')">Ma<em>qala</em></span><span class="ft-copy">© 2025 Maqala. Барлық құқықтар қорғалған.</span></footer>
+</div>
+
+<!-- ══════ МАҚАЛА ══════ -->
+<div id="article" class="page">
+  <nav><span class="nav-logo" onclick="goTo('home')">Ma<em>qala</em></span><ul class="nav-links" id="nav-article"></ul></nav>
+  <header class="art-header">
+    <span class="f-bar" style="width:100%;top:116px"></span>
+    <span class="pl" style="top:98px;left:0">F-паттерн: 1-жолақ — ең ұзын</span>
+    <div class="breadcrumb">
+      <span class="link" onclick="goTo('home')">Басты бет</span><span class="breadcrumb-sep">›</span>
+      <span class="link">Кино</span><span class="breadcrumb-sep">›</span><span>Мақала</span>
+    </div>
+    <span class="art-tag">Кино шолуы</span>
+    <h1 class="art-title">«<em>Последний киносеанс</em>» —<br>песня уходящей эпохи</h1>
+    <div class="art-byline" style="position:relative">
+      <span class="f-bar" style="width:65%;top:0"></span>
+      <span class="pl" style="top:-20px;left:0">F-паттерн: 2-жолақ — мета</span>
+      <span class="byl-author"><strong>Редакция</strong></span><span class="byl-dot"></span>
+      <span class="byl-date">2025 жыл, қаңтар</span><span class="byl-dot"></span>
+      <span class="byl-read">6 минут оқу</span><span class="byl-dot"></span>
+      <span class="byl-date" style="color:#a09890">1971 · Питер Богданович</span>
+    </div>
+  </header>
+  <div class="art-body">
+    <main class="art-main">
+      <span class="pl" style="top:50px;left:-4px;writing-mode:vertical-lr;transform:rotate(180deg);border-left:none;border-bottom:2px solid #c0392b;padding:4px 2px">F-паттерн: тік сканерлеу</span>
+      <div class="art-img">
+        <img src="img (1).jpg" alt="Кадр из фильма">
+        <div class="art-img-cap">Городок Энарин, штат Техас. «Последний киносеанс», 1971.</div>
+      </div>
+      <span class="f-bar" style="width:42%;top:0;position:relative;display:block;margin-bottom:6px"></span>
+      <span class="pl" style="position:relative;display:block;margin-bottom:20px">F-паттерн: 3-жолақ — ең қысқа</span>
+      <p class="art-p">В маленьком городке Энэрин, штат Техас жизнь идет своим чередом. Играет музыка кантри, старшеклассники играют футбол, кутят и влюбляются, а старшее поколение просто живет своей жизнью. Но эта эпоха постепенно гаснет, как и маленький город, в течении своего цикла жизни. Места в городе закрываются, люди покидают город для лучшей жизни или уходят из нее, старое поколение сменяется новым. И все это дело было запечатлено черно-белой пленкой и использует старые режиссерские и операторские приемы, словно чтобы зафиксировать уходящую эпоху и ее важность.</p>
+      <p class="art-p">Для людей здесь большое место в жизни занимает любовь и то как они ее находят. У молодых людей это через безрассудные поступки, чтобы почувствовать себя значимым, отношениями к человеку, к которому уже погас интерес или отторжение от уже близкого для тебя человека, ради мелкой интрижки. А у взрослых людей жизнь полна сожалений из-за неверного выбора или того, как сложилась судьба. Подход к интимным сценам с более тесной съемкой лиц и половых актов, делают любовь в фильме ещё более важным и сокровенным аспектом фильма.</p>
+      <div class="pull-q" style="position:relative">
+        <span class="pl" style="top:-18px;left:0">F-паттерн: pull-quote — сол жақ бекіткіші</span>
+        <p>Любовь — это тайное сердце этого фильма. Она бьётся в каждом персонаже, но не достаётся никому полностью.</p>
+      </div>
+      <p class="art-p">Все главные персонажи по своему трагичны и вместе с хорошим написанием, они и сыграны были великолепно, благодаря чему фильм наверное и получил две академических награды за роли второго плана. Я был очарован женщинами в этом фильме, от них исходит что-то светлое и компанейское, будь то жена тренера Рут, старшекласница Джейси или официантка Дженевив. А мужчины тут очень простые и задушевные, с такими только в бильярд гонять. Особенно если это Сонни или Сэм.</p>
+      <div class="art-img">
+        <img src="img (2).jpg" alt="Персонажи">
+        <div class="art-img-cap">Сибилл Шепард в роли Джейси Фарроу.</div>
+      </div>
+      <p class="art-p">Фильм не имеет прямого сюжета и классических сюжетных тропов, поэтому он оказался глотком свежего воздуха для меня. Спасибо челу игравшему психолога Дженнифер Мелфи в Сопрано. Он снял прекрасный фильм, заставив поностальгировать по эпохе в которой меня никогда не было. Мне кажется эта вырезка одного ревью из википедии лучше всего характеризует этот фильм:</p>
+      <div class="wiki-q" style="position:relative">
+        <span class="pl" style="top:-18px;left:0">F-паттерн: блок-цитата</span>
+        <p>«Фильм — это прежде всего вызов настроения. Он о городе, которому нет смысла существовать, и людях, которым нет смысла там жить. Единственная надежда — в трансгрессии.»</p>
+        <cite>— Уикипедия шолуынан / Из рецензии Wikipedia</cite>
+      </div>
+      <p class="art-p">Спасибо фильму за речь Рут Хоппер в конце, за Сибилл Шеперд и за прекрасные два часа времени.</p>
+    </main>
+    <aside class="art-sidebar">
+      <div class="sb-block">
+        <span class="sb-label">Фильм туралы</span>
+        <ul class="sb-facts">
+          <li><span class="fl">Режиссер</span><span class="fv">П. Богданович</span></li>
+          <li><span class="fl">Жыл</span><span class="fv">1971</span></li>
+          <li><span class="fl">Ел</span><span class="fv">АҚШ</span></li>
+          <li><span class="fl">Ұзақтығы</span><span class="fv">118 минут</span></li>
+          <li><span class="fl">Сыйлықтар</span><span class="fv">2 Оскар</span></li>
+        </ul>
+      </div>
+      <div class="sb-block">
+        <span class="sb-label">Бағалау</span>
+        <div class="rate-wrap"><span class="rate-n">8.5</span><span class="rate-m">/ 10</span></div>
+        <div class="stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star e"></div><div class="star e"></div></div>
+      </div>
+      <div class="sb-block"><span class="sb-label">Редакция пікірі</span><p class="sb-text">«Ешқашан болмаған дәуірге деген сағынышты сезінгіңіз келсе — осы фильмді қараңыз.»</p></div>
+    </aside>
+  </div>
+  <div class="art-foot-sec"><hr class="art-rule"><button class="back-link" onclick="goTo('home')">← Басты бетке оралу</button></div>
+  <footer><span class="ft-logo" onclick="goTo('home')">Ma<em>qala</em></span><span class="ft-copy">© 2025 Maqala. Барлық құқықтар қорғалған.</span></footer>
+</div>
+
+<!-- ══════ ВИКТОРИНА ══════ -->
+<div id="quiz" class="page">
+  <nav><span class="nav-logo" onclick="goTo('home')">Ma<em>qala</em></span><ul class="nav-links" id="nav-quiz"></ul></nav>
+  <div class="quiz-wrap">
+    <h1 class="quiz-page-title">Кино<br><em>викторинасы</em></h1>
+    <p class="quiz-subtitle">Классикалық фильмдер туралы біліміңізді тексеріңіз. 10 сұрақ.</p>
+
+    <!-- ПРОГРЕСС БАР -->
+    <div class="qprog-wrap">
+      <div class="qprog-label">
+        <span>Прогресс</span>
+        <span id="progText">0 / 10 жауап берілді</span>
+      </div>
+      <div class="qprog-track"><div class="qprog-fill" id="progFill"></div></div>
+    </div>
+
+    <!-- Э5: Валидация — барлық сұрақтарға жауап берілмесе ескерту -->
+    <div class="quiz-warn" id="quizWarn">⚠️ Барлық сұрақтарға жауап беріңіз! Жауап берілмеген сұрақтар бар.</div>
+
+    <div id="quizForm"></div>
+
+    <!-- STICKY КНОПКА -->
+    <div class="quiz-sticky">
+      <button class="quiz-submit" onclick="checkQuiz()">Жауаптарды тексеру →</button>
+    </div>
+
+    <div class="quiz-result" id="quizResult">
+      <div class="result-score" id="resultScore">0/10</div>
+      <div class="result-label">дұрыс жауап</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <button class="quiz-retry" onclick="resetQuiz()">Қайта өту</button>
+    </div>
+  </div>
+  <footer><span class="ft-logo" onclick="goTo('home')">Ma<em>qala</em></span><span class="ft-copy">© 2025 Maqala. Барлық құқықтар қорғалған.</span></footer>
+</div>
+
+<!-- ══════ ТУРАЛЫ беті (Эвристика 10: Анықтамалық жүйе) ══════ -->
+<div id="about" class="page">
+  <nav><span class="nav-logo" onclick="goTo('home')">Ma<em>qala</em></span><ul class="nav-links" id="nav-about"></ul></nav>
+  <div class="about-wrap">
+
+    <!-- Hero -->
+    <div class="about-hero">
+      <div>
+        <h1 class="about-title">Biz<br><em>туралы</em></h1>
+        <p class="about-lead">Maqala — кино, әдебиет және мәдениет туралы қазақша жазылған онлайн журнал. Мұнда сыни пікірлер, таңдаулы мақалалар және мәдениет туралы ашық әңгіме бар.</p>
+      </div>
+      <div class="about-num-grid">
+        <div class="about-num-item">
+          <span class="about-num-big">4</span>
+          <span class="about-num-label">Категория</span>
+        </div>
+        <div class="about-num-item">
+          <span class="about-num-big">41</span>
+          <span class="about-num-label">Мақала</span>
+        </div>
+        <div class="about-num-item">
+          <span class="about-num-big">10</span>
+          <span class="about-num-label">Викторина сұрағы</span>
+        </div>
+        <div class="about-num-item">
+          <span class="about-num-big">2025</span>
+          <span class="about-num-label">Жыл</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Миссия -->
+    <span class="about-section-title">Миссия</span>
+    <p class="about-text">Maqala сайтының мақсаты — қазақ тілінде сапалы мәдени мазмұн жасау. Біз фильмдер, кітаптар және қоғамдық мәселелер туралы адал, тереңдетілген мақалалар жарияламыз.</p>
+    <p class="about-text">Сайт HCI (Human-Computer Interaction) пәнінің зертханалық жұмысы ретінде жасалған — бірақ оның артында нақты идея тұр: оқырмандарға қызықты мазмұн ұсыну.</p>
+
+    <!-- Сайт туралы -->
+    <span class="about-section-title" style="margin-top:16px">Сайт туралы нұсқаулық</span>
+    <div class="about-heuristics">
+      <div class="about-h-row">
+        <span class="about-h-num">🏠</span>
+        <div class="about-h-text">
+          <strong>Басты бет</strong>
+          Сайттың негізгі беті. Мұнда категориялар мен ұсынылған мақала орналасқан. «Соңғы мақаланы оқу →» батырмасы арқылы тікелей мақалаға өтуге болады.
+        </div>
+      </div>
+      <div class="about-h-row">
+        <span class="about-h-num">📝</span>
+        <div class="about-h-text">
+          <strong>Мақалалар</strong>
+          Кино шолулары мен мәдени мақалалар. Оқу уақыты, автор және категория тег арқылы мақаланы алдын ала бағалауға болады.
+        </div>
+      </div>
+      <div class="about-h-row">
+        <span class="about-h-num">🎬</span>
+        <div class="about-h-text">
+          <strong>Викторина</strong>
+          Классикалық фильмдер бойынша 10 сұрақтан тұратын тест. Барлық сұрақтарға жауап беріп, нәтижені тексеріңіз. Жауап беру барысын прогресс-бар арқылы бақылауға болады.
+        </div>
+      </div>
+      <div class="about-h-row">
+        <span class="about-h-num">⬇️</span>
+        <div class="about-h-text">
+          <strong>Жүктеу беті</strong>
+          Кино постерлерін жүктеп алуға арналған бет. Бір немесе бірнеше файлды таңдап, «Таңдалғандарды жүктеу» батырмасын басыңыз. Егер файл жүктелмесе, ол жаңа қойындыда ашылады.
+        </div>
+      </div>
+      <div class="about-h-row">
+        <span class="about-h-num">🌙</span>
+        <div class="about-h-text">
+          <strong>Қараңғы тема (Dark mode)</strong>
+          Навигациядағы 🌙 батырмасы арқылы тұтынылатын жарықты азайтуға болады. Таңдауыңыз автоматты сақталады.
+        </div>
+      </div>
+      <div class="about-h-row">
+        <span class="about-h-num">📐</span>
+        <div class="about-h-text">
+          <strong>Паттерн аннотациялары</strong>
+          «📐 Паттерн» батырмасы — оқушылар мен жобалаушылар үшін. Басқанда сайттың F, Z және Layered Cake паттерндерінің белгілері пайда болады.
+        </div>
+      </div>
+    </div>
+
+    <!-- Технологиялар -->
+    <span class="about-section-title">Қолданылған технологиялар</span>
+    <p class="about-text">Сайт таза HTML, CSS және JavaScript-те жазылған — ешқандай фреймворк қолданылмаған.</p>
+    <div class="about-tech">
+      <span class="about-tech-tag">HTML5</span>
+      <span class="about-tech-tag">CSS3</span>
+      <span class="about-tech-tag">JavaScript ES6+</span>
+      <span class="about-tech-tag">Playfair Display</span>
+      <span class="about-tech-tag">EB Garamond</span>
+      <span class="about-tech-tag">F-Pattern</span>
+      <span class="about-tech-tag">Z-Pattern</span>
+      <span class="about-tech-tag">Layered Cake</span>
+      <span class="about-tech-tag">GOMS / KLM</span>
+      <span class="about-tech-tag">Nielsen Heuristics</span>
+    </div>
+
+  </div>
+  <footer><span class="ft-logo" onclick="goTo('home')">Ma<em>qala</em></span><span class="ft-copy">© 2025 Maqala. Барлық құқықтар қорғалған.</span></footer>
+</div>
+
+<!-- ══════ ЖҮКТЕУ ══════ -->
+<div id="download" class="page">
+  <nav><span class="nav-logo" onclick="goTo('home')">Ma<em>qala</em></span><ul class="nav-links" id="nav-download"></ul></nav>
+  <div class="dl-wrap">
+    <h1 class="dl-title">Файлдарды<br><em>жүктеу</em></h1>
+    <p class="dl-subtitle">Қажетті файлдарды таңдап, жүктеп алыңыз.</p>
+    <div class="dl-grid" id="fileGrid"></div>
+    <div class="dl-form-section">
+      <label class="dl-form-label">Жүктеу сапасы</label>
+      <select class="dl-select" id="dlQuality">
+        <option value="original">Түпнұсқа (Original)</option>
+        <option value="high">Жоғары (1080p)</option>
+        <option value="mid" selected>Орташа (720p)</option>
+        <option value="low">Төмен (480p)</option>
+      </select>
+      <label class="dl-form-label">Файл форматы</label>
+      <div class="dl-radio-group">
+        <label class="dl-radio-label"><input type="radio" name="dlFmt" value="jpg" checked> JPG</label>
+        <label class="dl-radio-label"><input type="radio" name="dlFmt" value="png"> PNG</label>
+        <label class="dl-radio-label"><input type="radio" name="dlFmt" value="webp"> WEBP</label>
+        <label class="dl-radio-label"><input type="radio" name="dlFmt" value="orig"> Түпнұсқа</label>
+      </div>
+      <label class="dl-form-label">E-mail (міндетті емес)</label>
+      <input type="email" class="dl-text-input" id="dlEmail" placeholder="example@mail.com">
+      <!-- Э9: Стилизованные ошибки и подтверждения -->
+      <div id="dlAlert" class="dl-alert">⚠️ Кем дегенде бір файлды таңдаңыз!</div>
+      <div id="dlSuccess" class="dl-success">✓ Жүктеу басталды! Файл сақталмаса — жаңа қойындыда ашылды.</div>
+      <button class="dl-btn" onclick="downloadSelected()">Таңдалғандарды жүктеу ↓</button>
+    </div>
+  </div>
+  <footer><span class="ft-logo" onclick="goTo('home')">Ma<em>qala</em></span><span class="ft-copy">© 2025 Maqala. Барлық құқықтар қорғалған.</span></footer>
+</div>
+
+<script>
+/* ════════ НАВИГАЦИЯ ════════ */
+const PAGES = [
+  {id:'home',    label:'Басты бет'},
+  {id:'article', label:'Мақалалар'},
+  {id:'quiz',    label:'Викторина'},
+  {id:'download',label:'Жүктеу'},
+  {id:'about',   label:'Туралы'},
+];
+
+function buildNavs() {
+  PAGES.forEach(page => {
+    const ul = document.getElementById('nav-' + page.id);
+    if (!ul) return;
+    ul.innerHTML = PAGES.map(p =>
+      `<li><a onclick="goTo('${p.id}')" class="${p.id===page.id?'al':''}">${p.label}</a></li>`
+    ).join('') +
+    `<li><button class="dm-btn" onclick="toggleDarkMode()" title="Тема">${document.body.classList.contains('dark')?'☀️':'🌙'}</button></li>` +
+    `<li><button class="pt-btn" onclick="togglePatterns()">📐 Паттерн</button></li>`;
+  });
+}
+
+/* ════════════════════════════════════════
+   ЭВРИСТИКА 3: Пайдаланушы бақылауы
+   History API — браузердің «артқа/алға»
+   батырмалары жұмыс істейді
+════════════════════════════════════════ */
+function goTo(page, pushState = true) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  // History API: URL хабарлайды
+  if (pushState) {
+    history.pushState({ page }, '', '#' + page);
+  }
+  // Навигациядағы белсенді сілтемені жаңарту
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('al', a.getAttribute('onclick')?.includes(`'${page}'`));
+  });
+}
+
+// Браузер «артқа/алға» батырмалары
+window.addEventListener('popstate', e => {
+  const page = e.state?.page || 'home';
+  goTo(page, false);
+});
+
+// Бет жүктелгенде URL-ден бетті анықтау
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = location.hash.replace('#', '');
+  const validPage = PAGES.find(p => p.id === hash);
+  if (validPage) goTo(hash, false);
+  else history.replaceState({ page: 'home' }, '', '#home');
+});
+
+function togglePatterns() {
+  document.body.classList.toggle('sp');
+  const on = document.body.classList.contains('sp');
+  document.querySelectorAll('.pt-btn').forEach(b => {
+    b.textContent = on ? '✕ Жасыру' : '📐 Паттерн';
+    b.classList.toggle('on', on);
+  });
+}
+
+/* ════════ ВИКТОРИНА ════════
+   КАК РЕДАКТИРОВАТЬ ВОПРОСЫ:
+   • question — текст вопроса
+   • image    — 'https://...' или null (без картинки)
+   • options  — варианты ответа (массив строк)
+   • correct  — правильный ответ (строка или массив для checkbox)
+   • type     — 'radio' | 'checkbox' | 'select' | 'text' | 'range'
+════════════════════════════ */
+const questions = [
+  { id:1,  type:'radio',
+    question:'Кто снял фильм «Последний киносеанс» (1971)?',
+    hint:'', image:null,
+    options:['Фрэнсис Форд Коппола','Питер Богданович','Мартин Скорсезе','Роберт Олтмен','Сидни Поллак'],
+    correct:'Питер Богданович' },
+  { id:2,  type:'select',
+    question:'В каком штате происходит действие фильма?',
+    hint:'Маленький американский городок...', image:null,
+    options:['Флорида','Калифорния','Техас','Невада','Оклахома'],
+    correct:'Техас' },
+  { id:3,  type:'radio',
+    question:'В каком стиле снят «Последний киносеанс»?',
+    hint:'', image:null,
+    options:['Цветной, яркий','Чёрно-белый','Сепия','Цветной с фильтрами','Инфракрасный'],
+    correct:'Чёрно-белый' },
+  { id:4,  type:'radio',
+    question:'Какую актрису вспоминает автор статьи?',
+    hint:'Она сыграла Джейси...', image:null,
+    options:['Фэй Данауэй','Джейн Фонда','Сибилл Шепард','Али Макгроу','Голди Хоун'],
+    correct:'Сибилл Шепард' },
+  { id:5,  type:'checkbox',
+    question:'Какие темы есть в фильме? (все верные)',
+    hint:'Можно выбрать несколько', image:null,
+    options:['Угасание эпохи','Космос','Любовь и сожаление','Маленький городок','Технологии'],
+    correct:['Угасание эпохи','Любовь и сожаление','Маленький городок'] },
+  { id:6,  type:'range',
+    question:'В каком году вышел «Последний киносеанс»?',
+    hint:'Передвиньте ползунок', image:null,
+    min:1960, max:1985, correct:1971 },
+  { id:7,  type:'select',
+    question:'Сколько «Оскаров» получил фильм?',
+    hint:'', image:null,
+    options:['0','1','2','4','7'],
+    correct:'2' },
+  { id:8,  type:'radio',
+    question:'Как называется городок в фильме?',
+    hint:'', image:null,
+    options:['Амарилло','Одесса','Энарин','Марфа','Лаббок'],
+    correct:'Энарин' },
+  { id:9,  type:'text',
+    question:'Как зовут режиссёра «Крёстного отца» (1972)?',
+    hint:'Введите только фамилию', image:null,
+    correct:'Коппола' },
+  { id:10, type:'radio',
+    question:'Какой фильм Орсона Уэллса часто называют лучшим в истории кино?',
+    hint:'', image:null,
+    options:['Гражданин Кейн','Великолепные Эмберсоны','8½','Головокружение','Касабланка'],
+    correct:'Гражданин Кейн' },
+];
+
+function buildQuiz() {
+  const form = document.getElementById('quizForm');
+  form.innerHTML = '';
+  updateProg();
+  questions.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'card-' + q.id;
+    let h = `<span class="q-num">Сұрақ ${q.id} / ${questions.length}</span>
+      <div class="q-text">${q.question}</div>`;
+    if (q.hint) h += `<div class="q-hint">${q.hint}</div>`;
+    if (q.image) h += `<img class="q-image" src="${q.image}" alt="">`;
+
+    if (q.type==='radio') {
+      h += `<ul class="options-list">` + q.options.map(o=>
+        `<li><label class="option-label"><input type="radio" name="q${q.id}" value="${o}" onchange="updateProg()"> ${o}</label></li>`
+      ).join('') + `</ul>`;
+    } else if (q.type==='checkbox') {
+      h += `<ul class="options-list">` + q.options.map(o=>
+        `<li><label class="option-label"><input type="checkbox" name="q${q.id}" value="${o}" onchange="updateProg()"> ${o}</label></li>`
+      ).join('') + `</ul>`;
+    } else if (q.type==='select') {
+      h += `<select class="q-select" id="q${q.id}" onchange="updateProg()"><option value="">— Таңдаңыз —</option>` +
+        q.options.map(o=>`<option value="${o}">${o}</option>`).join('') + `</select>`;
+    } else if (q.type==='text') {
+      h += `<input type="text" class="q-text-input" id="q${q.id}" placeholder="Жауабыңызды жазыңыз..." oninput="updateProg()">`;
+    } else if (q.type==='range') {
+      const mid = Math.round((q.min+q.max)/2);
+      h += `<div class="range-wrap">
+        <div class="range-labels"><span>${q.min}</span><span>${q.max}</span></div>
+        <input type="range" class="q-range" id="q${q.id}" min="${q.min}" max="${q.max}" value="${mid}"
+          oninput="document.getElementById('rv${q.id}').textContent=this.value;updateProg()">
+        <div class="range-val" id="rv${q.id}">${mid}</div></div>`;
+    }
+    h += `<div class="q-feedback" id="fb${q.id}"></div>`;
+    card.innerHTML = h;
+    form.appendChild(card);
+  });
+}
+
+function updateProg() {
+  let n = 0;
+  questions.forEach(q => {
+    if (q.type==='radio') { if (document.querySelector(`input[name="q${q.id}"]:checked`)) n++; }
+    else if (q.type==='checkbox') { if (document.querySelector(`input[name="q${q.id}"]:checked`)) n++; }
+    else if (q.type==='select') { const e=document.getElementById(`q${q.id}`); if(e&&e.value) n++; }
+    else if (q.type==='text') { const e=document.getElementById(`q${q.id}`); if(e&&e.value.trim()) n++; }
+    else if (q.type==='range') n++;
+  });
+  const pct = Math.round(n/questions.length*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progText').textContent = `${n} / ${questions.length} жауап берілді`;
+}
+
+function checkQuiz() {
+  /* ════════════════════════════════════
+     ЭВРИСТИКА 5: Қателіктерді алдын алу
+     Барлық сұрақтарға жауап берілгенше
+     жіберуге рұқсат етілмейді
+  ════════════════════════════════════ */
+  const warn = document.getElementById('quizWarn');
+
+  // Жауап берілмеген сұрақтарды тексеру
+  const unanswered = [];
+  questions.forEach(q => {
+    let answered = false;
+    if (q.type==='radio')    answered = !!document.querySelector(`input[name="q${q.id}"]:checked`);
+    else if (q.type==='checkbox') answered = !!document.querySelector(`input[name="q${q.id}"]:checked`);
+    else if (q.type==='select')   answered = !!document.getElementById(`q${q.id}`)?.value;
+    else if (q.type==='text')     answered = !!document.getElementById(`q${q.id}`)?.value.trim();
+    else if (q.type==='range')    answered = true;
+    if (!answered) unanswered.push(q.id);
+  });
+
+  if (unanswered.length > 0) {
+    // Э9: Қате хабарламасы + жауап берілмеген карточкаларды ерекшелеу
+    warn.classList.add('show');
+    warn.textContent = `⚠️ ${unanswered.length} сұраққа жауап берілмеді (№${unanswered.join(', №')}). Барлық сұрақтарға жауап беріңіз!`;
+    // Жауап берілмеген карточкаларға қызыл жиек
+    questions.forEach(q => {
+      const card = document.getElementById('card-'+q.id);
+      card.style.borderColor = unanswered.includes(q.id) ? '#e74c3c' : '';
+    });
+    warn.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  warn.classList.remove('show');
+  questions.forEach(q => {
+    document.getElementById('card-'+q.id).style.borderColor = '';
+  });
+
+  let score = 0;
+  questions.forEach(q => {
+    const card = document.getElementById('card-'+q.id);
+    const fb   = document.getElementById('fb'+q.id);
+    let ok = false;
+    if (q.type==='radio') {
+      const s = document.querySelector(`input[name="q${q.id}"]:checked`);
+      ok = s && s.value===q.correct;
+    } else if (q.type==='checkbox') {
+      const ch = [...document.querySelectorAll(`input[name="q${q.id}"]:checked`)].map(i=>i.value);
+      ok = [...ch].sort().join('|')===[...q.correct].sort().join('|');
+    } else if (q.type==='select') {
+      ok = document.getElementById(`q${q.id}`)?.value===q.correct;
+    } else if (q.type==='text') {
+      ok = document.getElementById(`q${q.id}`)?.value.trim().toLowerCase()===q.correct.toLowerCase();
+    } else if (q.type==='range') {
+      ok = parseInt(document.getElementById(`q${q.id}`)?.value)===q.correct;
+    }
+    if (ok) { score++; card.className='q-card correct'; fb.className='q-feedback cm'; fb.textContent='✓ Дұрыс!'; }
+    else { card.className='q-card wrong'; fb.className='q-feedback wm';
+      fb.textContent=`✗ Қате. Дұрыс жауап: ${Array.isArray(q.correct)?q.correct.join(', '):q.correct}`; }
+    fb.style.display='block';
+  });
+
+  const res = document.getElementById('quizResult');
+  document.getElementById('resultScore').textContent = `${score}/${questions.length}`;
+  const msgs=['Жақсырақ дайындалыңыз 📖','Жаман емес, тырысуға болады!','Жақсы нәтиже! 👍','Керемет! 🎬','Тамаша! Мінсіз! 🏆'];
+  document.getElementById('resultMsg').textContent = msgs[Math.min(Math.floor(score/questions.length*4),4)];
+  res.style.display='block';
+  res.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function resetQuiz() {
+  document.getElementById('quizResult').style.display='none';
+  buildQuiz();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ════════ ЖҮКТЕУ ════════ */
+const FILES = [
+  {id:'f1',name:'Последний киносеанс — постер',type:'Сурет · JPG',
+   thumb:'https://upload.wikimedia.org/wikipedia/en/2/22/The_Last_Picture_Show_%281971%29_theatrical_poster.jpg',
+   url:'https://upload.wikimedia.org/wikipedia/en/2/22/The_Last_Picture_Show_%281971%29_theatrical_poster.jpg'},
+  {id:'f2',name:'Гражданин Кейн — постер',type:'Сурет · JPG',
+   thumb:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Citizen_Kane_poster%2C_1941_%28Style_B%2C_partial%29.jpg/220px-Citizen_Kane_poster%2C_1941_%28Style_B%2C_partial%29.jpg',
+   url:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Citizen_Kane_poster%2C_1941_%28Style_B%2C_partial%29.jpg/220px-Citizen_Kane_poster%2C_1941_%28Style_B%2C_partial%29.jpg'},
+  {id:'f3',name:'Крёстный отец — постер',type:'Сурет · JPG',
+   thumb:'https://upload.wikimedia.org/wikipedia/en/1/1c/Godfather_ver1.jpg',
+   url:'https://upload.wikimedia.org/wikipedia/en/1/1c/Godfather_ver1.jpg'},
+  {id:'f4',name:'Таксист — постер',type:'Сурет · JPG',
+   thumb:'https://upload.wikimedia.org/wikipedia/en/3/3e/Taxi_Driver_%281976_film_poster%29.jpg',
+   url:'https://upload.wikimedia.org/wikipedia/en/3/3e/Taxi_Driver_%281976_film_poster%29.jpg'},
+];
+
+function buildDownloadPage() {
+  document.getElementById('fileGrid').innerHTML = FILES.map(f=>`
+    <div class="file-card">
+      <img class="file-card-img" src="${f.thumb}" alt="${f.name}" onerror="this.style.display='none'">
+      <div class="file-card-body">
+        <input type="checkbox" class="file-card-check" id="${f.id}">
+        <label for="${f.id}" style="cursor:pointer;flex:1">
+          <span class="file-card-name">${f.name}</span>
+          <span class="file-card-type">${f.type}</span>
+        </label>
+      </div>
+    </div>`).join('');
+}
+
+function downloadSelected() {
+  const sel = FILES.filter(f=>document.getElementById(f.id)?.checked);
+  const alertEl   = document.getElementById('dlAlert');
+  const successEl = document.getElementById('dlSuccess');
+
+  // Э9: Нақты қате хабарламасы
+  if (!sel.length) {
+    alertEl.style.display='block';
+    successEl.style.display='none';
+    setTimeout(()=>alertEl.style.display='none', 4000);
+    return;
+  }
+  alertEl.style.display='none';
+
+  let downloaded = 0;
+  sel.forEach(f=>{
+    fetch(f.url)
+      .then(r=>{
+        if (!r.ok) throw new Error('network');
+        return r.blob();
+      })
+      .then(blob=>{
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(blob); a.download=f.name+'.jpg';
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(a.href);
+        downloaded++;
+        // Э9: Сәтті жүктеу хабарламасы
+        successEl.textContent = `✓ ${downloaded} файл жүктелді!`;
+        successEl.style.display='block';
+      })
+      .catch(()=>{
+        // Э9: CORS қатесі — пайдаланушыға нақты хабарлама + балама
+        window.open(f.url,'_blank');
+        successEl.textContent = `ℹ️ «${f.name}» — жаңа қойындыда ашылды (тікелей жүктеу мүмкін болмады).`;
+        successEl.style.display='block';
+      });
+  });
+}
+
+/* ════════ INIT ════════ */
+buildNavs();
+buildQuiz();
+buildDownloadPage();
+
+/* ══════════════════════════════════════════════
+   JS ФУНКЦИЯ 1: DARK MODE
+   Переключает тёмную/светлую тему через класс
+   на body. Сохраняет выбор в localStorage.
+══════════════════════════════════════════════ */
+function toggleDarkMode() {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  localStorage.setItem('maqala-dark', isDark);
+  document.querySelectorAll('.dm-btn').forEach(b => {
+    b.textContent = isDark ? '☀️' : '🌙';
+  });
+}
+if (localStorage.getItem('maqala-dark') === 'true') {
+  document.body.classList.add('dark');
+}
+
+/* ══════════════════════════════════════════════
+   JS ФУНКЦИЯ 2: READING PROGRESS BAR
+   Следит за scroll-событием и обновляет
+   ширину полосы вверху на странице статьи.
+══════════════════════════════════════════════ */
+function updateReadingProgress() {
+  const bar = document.getElementById('readingBar');
+  if (!bar) return;
+  const isArticle = document.getElementById('article').classList.contains('active');
+  if (!isArticle) { bar.style.width = '0%'; return; }
+  const scrolled = window.scrollY;
+  const total    = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = total > 0 ? Math.min(scrolled / total * 100, 100) + '%' : '0%';
+}
+window.addEventListener('scroll', updateReadingProgress);
+
+/* ══════════════════════════════════════════════
+   JS ФУНКЦИЯ 3: SCROLL TO TOP
+   Кнопка появляется после 300px скролла.
+   Плавно возвращает на верх страницы.
+══════════════════════════════════════════════ */
+function initScrollToTop() {
+  const btn = document.getElementById('scrollTopBtn');
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('visible', window.scrollY > 300);
+  });
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+initScrollToTop();
+
+
+</script>
+
+<!-- JS ФУНКЦИЯ 2: READING PROGRESS BAR — полоса чтения статьи -->
+<div id="readingBar"></div>
+
+<!-- JS ФУНКЦИЯ 3: SCROLL TO TOP — кнопка возврата наверх -->
+<button id="scrollTopBtn" title="Жоғары">↑</button>
+
+</body>
+</html>

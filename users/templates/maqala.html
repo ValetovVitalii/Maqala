@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- ══════ БАСТЫ БЕТ (Z-Pattern) ══════ -->
+<div id="home" class="page active">
+  <section class="hero" style="position:relative; min-height:85vh; display:grid; grid-template-columns:1.1fr .9fr; align-items:center; padding:72px 52px; gap:48px; border-bottom:1px solid var(--gl)">
+    <span class="pl" style="top:20px; left:0">Z-паттерн: 1-нүкте (Лого)</span>
+    <span class="pl" style="top:20px; right:0">Z-паттерн: 2-нүкте (Нав)</span>
+    <span class="pl" style="bottom:40px; left:52px">Z-паттерн: 3-нүкте (Текст)</span>
+
+    <div style="animation: fadeUp 0.6s ease both">
+      <span style="text-transform:uppercase; font-size:11px; letter-spacing:2px; color:var(--gm)">Қазақша мәдени журнал</span>
+      <h1 style="font-family:var(--serif); font-size: clamp(50px, 6vw, 90px); line-height:1; margin:20px 0;">Ойлар,<br><em>сезімдер</em><br>және сөздер.</h1>
+      <p style="font-style:italic; color:var(--gd); max-width:430px; margin-bottom:40px;">Кино, әдебиет, мәдениет — бәрі туралы ашық, адал және терең жазылған мақалалар.</p>
+      <button onclick="goTo('article-list')" style="background:var(--black); color:white; padding:16px 32px; border:none; cursor:pointer; text-transform:uppercase; letter-spacing:1px;">Мақалаларды оқу →</button>
+    </div>
+    <div class="hero-visual" style="font-size:250px; font-weight:900; color:transparent; -webkit-text-stroke:1px var(--gl); text-align:right;">01</div>
+  </section>
+
+  <!-- БАЗАДАН МАҚАЛАЛАР (Layered Cake) -->
+  <div id="article-list" class="sec-wrap" style="padding:60px 52px">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:40px; position:relative">
+        <span class="pl" style="top:-10px; left:0">Layered Cake: 1-қабат (Тақырып)</span>
+        <h2 style="text-transform:uppercase; font-size:11px; letter-spacing:2px; color:var(--gm)">Жаңа жарияланымдар</h2>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:40px;">
+      {% for article in articles %}
+        <article style="border:1px solid var(--gl); display:flex; flex-direction:column; animation: fadeIn 0.5s ease both">
+          <img src="{{ article.image.url }}" style="width:100%; height:300px; object-fit:cover;">
+          <div style="padding:30px;">
+            <span style="border:1px solid black; padding:2px 8px; font-size:10px;">{{ article.category }}</span>
+            <h2 style="font-family:var(--serif); font-size:28px; margin:15px 0;">{{ article.title }}</h2>
+            <p style="font-style:italic; color:var(--gd); margin-bottom:20px;">{{ article.content|truncatewords:20 }}</p>
+            <a href="{% url 'article_detail' article.pk %}" style="text-decoration:none; color:black; font-weight:bold; border-bottom: 1px solid black;">Оқу →</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ══════ ВИКТОРИНА (10 сұрақ) ══════ -->
+<div id="quiz" class="page">
+    <div class="quiz-wrap" style="max-width:800px; margin:0 auto; padding:60px 52px;">
+        <h1 style="font-family:var(--serif); font-size:56px; font-weight:900;">Кино <em>викторинасы</em></h1>
+        <p style="font-style:italic; color:var(--gd); margin-bottom:40px;">Біліміңізді тексеріңіз. Барлық 10 сұраққа жауап беріңіз.</p>
+
+        <div id="quizForm"></div>
+
+        <div style="position:sticky; bottom:20px; background:var(--white); padding:20px; border-top:1px solid var(--gl)">
+            <div id="progText" style="font-size:12px; margin-bottom:5px;">0 / 10 жауап берілді</div>
+            <div style="width:100%; height:4px; background:var(--gl); margin-bottom:15px;">
+                <div id="progFill" style="width:0%; height:100%; background:var(--black); transition:0.3s"></div>
+            </div>
+            <button class="quiz-submit" onclick="checkQuiz()" style="width:100%; background:var(--black); color:white; padding:18px; border:none; cursor:pointer;">НӘТИЖЕНІ ТЕКСЕРУ</button>
+        </div>
+
+        <div id="quizResult" style="display:none; text-align:center; padding:40px; border:1px solid black; margin-top:30px;">
+            <h2 id="resultScore" style="font-size:60px; font-weight:900;"></h2>
+            <p id="resultMsg" style="font-style:italic;"></p>
+            <button onclick="location.reload()" style="margin-top:20px; background:none; border:1px solid black; padding:10px 20px; cursor:pointer;">Қайта бастау</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════ ЖҮКТЕУ ══════ -->
+<div id="download" class="page">
+    <div class="dl-wrap" style="max-width:860px; margin:0 auto; padding:60px 52px;">
+        <h1 style="font-family:var(--serif); font-size:56px; font-weight:900;">Постерлерді <em>жүктеу</em></h1>
+        <div id="fileGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:25px; margin-top:40px;"></div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ВИКТОРИНА СҰРАҚТАРЫ (Жаңа макеттегідей 10 сұрақ)
+const questions = [
+  { id:1, q:'Кто снял фильм «Последний киносеанс» (1971)?', options:['Ф. Коппола','П. Богданович','М. Скорсезе','Р. Олтмен','С. Поллак'], correct:'П. Богданович' },
+  { id:2, q:'В каком штате происходит действие фильма?', options:['Флорида','Калифорния','Техас','Невада','Оклахома'], correct:'Техас' },
+  { id:3, q:'В каком стиле снят «Последний киносеанс»?', options:['Цветной','Чёрно-белый','Сепия','Инфракрасный','Фильтр'], correct:'Чёрно-белый' },
+  { id:4, q:'Какую актрису вспоминает автор статьи (Джейси)?', options:['Фэй Данауэй','Джейн Фонда','Сибилл Шепард','Голди Хоун','Али Макгроу'], correct:'Сибилл Шепард' },
+  { id:5, q:'Сколько «Оскаров» получил фильм?', options:['0','1','2','3','4'], correct:'2' },
+  { id:6, q:'Как называется городок в фильме?', options:['Одесса','Энарин','Марфа','Лаббок','Амарилло'], correct:'Энарин' },
+  { id:7, q:'В каком году вышел фильм «Крестный отец»?', options:['1970','1971','1972','1973','1974'], correct:'1972' },
+  { id:8, q:'Кто режиссер «Таксиста» (1976)?', options:['Спилберг','Лукас','Скорсезе','Кубрик','Ричи'], correct:'Скорсезе' },
+  { id:9, q:'Главный актер в фильме «Гражданин Кейн»?', options:['Орсон Уэллс','Чарли Чаплин','Марлон Брандо','Хамфри Богарт','Кларк Гейбл'], correct:'Орсон Уэллс' },
+  { id:10, q:'Какой жанр у фильма «Последний киносеанс»?', options:['Комедия','Драма','Ужасы','Боевик','Фантастика'], correct:'Драма' }
+];
+
+function buildQuiz() {
+    const container = document.getElementById('quizForm');
+    container.innerHTML = questions.map(q => `
+        <div class="q-card" style="margin-bottom:30px; padding:20px; border:1px solid var(--gl);">
+            <div style="font-weight:bold; margin-bottom:15px;">${q.id}. ${q.q}</div>
+            ${q.options.map(opt => `
+                <label style="display:block; margin:8px 0; cursor:pointer;">
+                    <input type="radio" name="q${q.id}" value="${opt}" onchange="updateProg()"> ${opt}
+                </label>
+            `).join('')}
+        </div>
+    `).join('');
+}
+
+function updateProg() {
+    let answered = 0;
+    questions.forEach(q => {
+        if(document.querySelector(`input[name="q${q.id}"]:checked`)) answered++;
+    });
+    document.getElementById('progFill').style.width = (answered/10*100) + '%';
+    document.getElementById('progText').innerText = answered + ' / 10 жауап берілді';
+}
+
+function checkQuiz() {
+    let score = 0;
+    questions.forEach(q => {
+        const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+        if(selected && selected.value === q.correct) score++;
+    });
+    document.getElementById('quizResult').style.display = 'block';
+    document.getElementById('resultScore').innerText = score + ' / 10';
+    document.getElementById('resultMsg').innerText = score > 7 ? 'Керемет нәтиже! Сіз нағыз киномансыз.' : 'Жақсы, бірақ тағы да оқып көріңіз.';
+    window.scrollTo({top: document.getElementById('quizResult').offsetTop, behavior:'smooth'});
+}
+
+// ЖҮКТЕУ МӘЛІМЕТТЕРІ
+const FILES = [
+    { name:'Последний киносеанс', url:'https://upload.wikimedia.org/wikipedia/en/2/22/The_Last_Picture_Show_%281971%29_theatrical_poster.jpg' },
+    { name:'Крестный отец', url:'https://upload.wikimedia.org/wikipedia/en/1/1c/Godfather_ver1.jpg' },
+    { name:'Таксист', url:'https://upload.wikimedia.org/wikipedia/en/3/3e/Taxi_Driver_%281976_film_poster%29.jpg' },
+    { name:'Гражданин Кейн', url:'https://upload.wikimedia.org/wikipedia/commons/c/c0/Citizen_Kane_poster%2C_1941_%28Style_B%2C_partial%29.jpg' }
+];
+
+function buildDownloads() {
+    document.getElementById('fileGrid').innerHTML = FILES.map(f => `
+        <div style="border:1px solid var(--gl); padding:20px; text-align:center;">
+            <img src="${f.url}" style="width:100%; height:200px; object-fit:cover; margin-bottom:15px;">
+            <div style="margin-bottom:10px;">${f.name}</div>
+            <button onclick="window.open('${f.url}', '_blank')" style="background:black; color:white; border:none; padding:8px 16px; cursor:pointer;">ЖҮКТЕУ</button>
+        </div>
+    `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    buildQuiz();
+    buildDownloads();
+    // URL-дегі hash бойынша бетті ашу
+    const hash = window.location.hash.replace('#','');
+    if(hash) goTo(hash, false);
+});
+</script>
+{% endblock %}
